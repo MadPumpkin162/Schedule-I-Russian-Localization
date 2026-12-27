@@ -178,10 +178,10 @@ class Setup : Build {
   var orig=new byte[Names.Length][];var desired=new byte[Names.Length][];
   for(int i=0;i<Names.Length;i++){
    var h=Sha(prev[i]);
-   Check(h==Old[i]||h==New[i],"Неизвестная версия или повреждение: "+Names[i]+". Замена запрещена.");
+   Check(h==Old[i]||h==New[i]||h==Previous[i],"Неизвестная версия или повреждение: "+Names[i]+". Замена запрещена.");
    if(File.Exists(bak[i])){
     Check(FileSha(bak[i])==Old[i],"Повреждена резервная копия: "+bak[i]+". Она не будет перезаписана.");
-    orig[i]=(h==Old[i])?prev[i]:(install?null:Read(bak[i]));
+    orig[i]=(h==Old[i])?prev[i]:(install && h==New[i]?null:Read(bak[i]));
    }else{
     Check(h==Old[i],"Отсутствует оригинал: "+bak[i]+". Используйте проверку файлов в Steam.");
     orig[i]=prev[i];
@@ -225,7 +225,7 @@ class Setup : Build {
  static int Main(string[] args){
   try{
    Console.OutputEncoding=new UTF8Encoding(false);
-   Console.WriteLine("Schedule I  |  Русский язык  |  0.4.9f5  |  27661134  |  MadPumpkin · Предварительная версия 0.1");
+   Console.WriteLine("Schedule I  |  Русский язык  |  0.4.9f5  |  27661134  |  MadPumpkin · Предварительная версия 0.2");
    Console.WriteLine("Русификатор абсолютно бесплатен. Можно дорабатывать и делиться бесплатно.");
    Console.WriteLine("Продажа и заработок на основе проекта запрещены. Условия в LICENSE.txt.");
    Console.WriteLine("https://github.com/MadPumpkin162/Schedule-I-Russian-Localization");
