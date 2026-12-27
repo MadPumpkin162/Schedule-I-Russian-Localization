@@ -20,7 +20,7 @@ jobs:
           commit=773f8a12a0031d333bab823ec9df72f7488fe5ba
           zip=MadPumpkin-RU-0.2-preview.zip
           for file in "$zip" "$zip.sha256"; do
-            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/download/$file?ref=$commit" > "$file"
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$commit/download/$file" -o "$file"
           done
           echo "ceec41f840f9938d47f86a8c850606f6dff5f7a01a99e472d829e4c4b0d5c92f  $zip" | sha256sum -c -
           sha256sum -c "$zip.sha256"
