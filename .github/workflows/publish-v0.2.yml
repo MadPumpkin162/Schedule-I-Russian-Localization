@@ -1,0 +1,49 @@
+name: Publish MadPumpkin RU v0.2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v0.2.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'MadPumpkin162/Schedule-I-Russian-Localization'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify archive and publish v0.2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: MadPumpkin162/Schedule-I-Russian-Localization
+        run: |
+          set -euo pipefail
+          commit=773f8a12a0031d333bab823ec9df72f7488fe5ba
+          zip=MadPumpkin-RU-0.2-preview.zip
+          for file in "$zip" "$zip.sha256"; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/download/$file?ref=$commit" > "$file"
+          done
+          echo "ceec41f840f9938d47f86a8c850606f6dff5f7a01a99e472d829e4c4b0d5c92f  $zip" | sha256sum -c -
+          sha256sum -c "$zip.sha256"
+          cat > notes.md <<'NOTES'
+          ## MadPumpkin RU 0.2 для Schedule I
+          
+          **Windows 10/11 · Steam Build 27661134 · игра 0.4.9f5**
+          
+          [Скачать бесплатный русификатор](https://github.com/MadPumpkin162/Schedule-I-Russian-Localization/releases/download/v0.2/MadPumpkin-RU-0.2-preview.zip) · [SHA-256](https://github.com/MadPumpkin162/Schedule-I-Russian-Localization/releases/download/v0.2/MadPumpkin-RU-0.2-preview.zip.sha256)
+          
+          ### Что изменилось
+          - Исправлено 655 строк в 57 таблицах, включая названия предметов, транспорта, магазинов и районов.
+          - Обновлены подсказки, задания и реплики сотрудников. Уличные названия веществ оставлены на английском.
+          - Установщик поддерживает обновление поверх v0.1. Клавиши на планшете сохраняют английские обозначения.
+          
+          ### Как установить
+          1. Закройте игру и дождитесь завершения обновлений Steam.
+          2. Скачайте **MadPumpkin-RU-0.2-preview.zip** из раздела Assets и распакуйте целиком в отдельную папку. Архивы Source code для установки не нужны.
+          3. Запустите `Install.bat`, выберите папку игры и подтвердите действие. Удалять v0.1 заранее не нужно.
+          4. В игре выберите **Settings → Language → English**. Для возврата оригиналов используйте `Uninstall.bat` из этого выпуска.
+          
+          Предварительная версия. Перевод проходит вычитку. Сообщения об ошибках со скриншотом и версией игры можно отправлять на dmjon162@gmail.com. Исправляю по мере возможности.
+          
+          [Инструкция](https://github.com/MadPumpkin162/Schedule-I-Russian-Localization/blob/v0.2/README.md) · [Условия бесплатного использования](https://github.com/MadPumpkin162/Schedule-I-Russian-Localization/blob/v0.2/LICENSE.txt)
+          NOTES
+          gh release create v0.2 "$zip" "$zip.sha256" --target "$commit" --prerelease --title "MadPumpkin RU v0.2 — Русификатор Schedule I" --notes-file notes.md
